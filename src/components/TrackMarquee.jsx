@@ -1,4 +1,4 @@
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Kweku Smoke Section 3 Reference:
@@ -6,7 +6,9 @@ import { artistData } from '../data/artistData'
  * and signature brand accent (#00D4FF) on every second song title.
  */
 export default function TrackMarquee() {
-  const tracks = artistData.marqueeTracks
+  const { data: artistData } = useSiteData()
+  const tracks = artistData.marqueeTracks || []
+  if (!tracks.length) return null
   const repeated = [...tracks, ...tracks]
 
   return (

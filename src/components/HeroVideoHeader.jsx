@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { artistData } from '../data/artistData'
+import { useEffect, useState } from 'react'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Roddy Ricch Reference:
@@ -8,10 +8,16 @@ import { artistData } from '../data/artistData'
  * (TopCornerNav) and the bottom-center Azumasama Logo Menu Button (LogoMenuButton).
  */
 export default function HeroVideoHeader({ onOpenMenu }) {
+  const { data: artistData } = useSiteData()
   const [videoLoaded, setVideoLoaded] = useState(false)
   const [videoFailed, setVideoFailed] = useState(false)
 
   const { hero } = artistData
+
+  useEffect(() => {
+    setVideoLoaded(false)
+    setVideoFailed(false)
+  }, [hero.videoSrc])
 
   return (
     <section
@@ -49,8 +55,9 @@ export default function HeroVideoHeader({ onOpenMenu }) {
       </div>
 
       {/* Full-Bleed Edge-to-Edge Looping HTML5 Background Video */}
-      {!videoFailed && (
+      {!videoFailed && hero.videoSrc && (
         <video
+          key={hero.videoSrc}
           id="header-video"
           autoPlay
           loop

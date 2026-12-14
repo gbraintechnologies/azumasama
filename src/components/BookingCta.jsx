@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Kweku Smoke Homepage Section 7 Reference:
@@ -7,6 +7,7 @@ import { artistData } from '../data/artistData'
  * that navigates directly to the dedicated `/bookings` page.
  */
 export default function BookingCta() {
+  const { data: artistData } = useSiteData()
   const { booking } = artistData
 
   return (

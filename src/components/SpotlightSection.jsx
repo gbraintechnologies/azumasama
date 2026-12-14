@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Kweku Smoke Section 5 Reference (Revival Concert Band):
@@ -7,6 +7,7 @@ import { artistData } from '../data/artistData'
  * asymmetric 1.3fr 1fr grid with 16:10 concert stage photo + editorial spotlight copy & solid CTA.
  */
 export default function SpotlightSection() {
+  const { data: artistData } = useSiteData()
   const { spotlight } = artistData
 
   return (

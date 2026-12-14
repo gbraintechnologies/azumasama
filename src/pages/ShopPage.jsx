@@ -1,18 +1,32 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ShoppingBag, X, Check } from 'lucide-react'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Dedicated Official Store Page (`/shop`) triggered by the top-right SHOP pill.
  */
 export default function ShopPage() {
+  const { data: artistData } = useSiteData()
+  const shopItems = artistData.shopItems || []
   const [selectedSizes, setSelectedSizes] = useState(() =>
-    Object.fromEntries(artistData.shopItems.map((item) => [item.id, item.sizes[0]]))
+    Object.fromEntries(shopItems.map((item) => [item.id, item.sizes?.[0] || 'OS']))
   )
   const [bag, setBag] = useState([])
   const [bagOpen, setBagOpen] = useState(false)
   const [checkedOut, setCheckedOut] = useState(false)
+
+  useEffect(() => {
+    setSelectedSizes((prev) => {
+      const next = { ...prev }
+      for (const item of shopItems) {
+        if (!next[item.id]) {
+          next[item.id] = item.sizes?.[0] || 'OS'
+        }
+      }
+      return next
+    })
+  }, [shopItems])
 
   const handleAddToBag = (item) => {
     const size = selectedSizes[item.id]

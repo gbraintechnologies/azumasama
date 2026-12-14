@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { SiteDataProvider } from './context/SiteDataContext'
+import { isAdminSubdomain } from './utils/subdomain'
 import TopCornerNav from './components/TopCornerNav'
 import LogoMenuButton from './components/LogoMenuButton'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
 import BookingsPage from './pages/BookingsPage'
 import ShopPage from './pages/ShopPage'
+import AdminPortal from './pages/admin/AdminPortal'
 
 function ScrollManager() {
   const { pathname, hash } = useLocation()
@@ -27,7 +30,7 @@ function ScrollManager() {
   return null
 }
 
-function AppShell() {
+function PublicLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -37,7 +40,7 @@ function AppShell() {
       {/* Minimal Top-Corner Header: MUSIC (top-left) & SHOP (top-right) */}
       <TopCornerNav menuOpen={menuOpen} />
 
-      {/* Enlarged Fixed Bottom-Center Azumasama Logo Button + Fullscreen Glass Menu */}
+      {/* Enlarged Fixed Bottom-Center Azumasama Logo Button + Choreographed Menu */}
       <LogoMenuButton
         isOpen={menuOpen}
         onToggle={() => setMenuOpen((prev) => !prev)}
@@ -56,10 +59,25 @@ function AppShell() {
   )
 }
 
+function AppRouter() {
+  const location = useLocation()
+  const onAdminHost = isAdminSubdomain()
+
+  // Automatically serve the Admin Portal at root on `admin.` subdomains (e.g. admin.azumasama.com or admin.localhost:5173)
+  // and also allow `/admin` access on the main domain for convenience.
+  if (onAdminHost || location.pathname.startsWith('/admin')) {
+    return <AdminPortal />
+  }
+
+  return <PublicLayout />
+}
+
 export default function App() {
   return (
-    <BrowserRouter>
-      <AppShell />
-    </BrowserRouter>
+    <SiteDataProvider>
+      <BrowserRouter>
+        <AppRouter />
+      </BrowserRouter>
+    </SiteDataProvider>
   )
 }

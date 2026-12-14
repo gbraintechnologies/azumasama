@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Minimalist Corner Header (Travis Scott reference):
@@ -7,6 +7,7 @@ import { artistData } from '../data/artistData'
  * and top-right (SHOP) corners. Fades cleanly when the fullscreen Logo Menu is open.
  */
 export default function TopCornerNav({ menuOpen }) {
+  const { data: artistData } = useSiteData()
   const navigate = useNavigate()
   const location = useLocation()
   const { topLeftLink, topRightLink } = artistData.hero

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { X, ChevronLeft, ChevronRight } from 'lucide-react'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Kweku Smoke Section 6 Reference:
@@ -8,8 +8,9 @@ import { artistData } from '../data/artistData'
  * mixing color concert photography & crisp monochrome backstage shots + interactive lightbox.
  */
 export default function GallerySection() {
+  const { data: artistData } = useSiteData()
   const [lightboxIdx, setLightboxIdx] = useState(null)
-  const photos = artistData.gallery
+  const photos = artistData.gallery || []
 
   useEffect(() => {
     if (lightboxIdx === null) return

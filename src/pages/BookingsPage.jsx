@@ -1,30 +1,32 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Mail, ArrowUpRight, ArrowLeft } from 'lucide-react'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
-const initialForm = {
+const makeInitialForm = (defaultEventType) => ({
   name: '',
   organisation: '',
   email: '',
   phone: '',
   eventDate: '',
   cityVenue: '',
-  eventType: artistData.booking.eventTypes[0],
+  eventType: defaultEventType || 'Concert or festival',
   budget: '',
   details: '',
   consent: false,
-}
+})
 
 /**
  * Dedicated Bookings Page (`/bookings`) — Kweku Smoke `/bookings` Reference:
- * Full standalone page with editorial hero header, management info + direct contacts on left,
- * and dark #141414 inquiry form panel on right.
+ * Submits real promoter inquiries directly to `/api/bookings` so they appear in the Admin Portal Inbox.
  */
 export default function BookingsPage() {
-  const [form, setForm] = useState(initialForm)
-  const [submitted, setSubmitted] = useState(false)
+  const { data: artistData } = useSiteData()
   const { booking } = artistData
+  const [form, setForm] = useState(() => makeInitialForm(booking.eventTypes?.[0]))
+  const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -34,9 +36,26 @@ export default function BookingsPage() {
     }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setSubmitted(true)
+    setErrorMsg('')
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      })
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}))
+        throw new Error(body.error || 'Could not send booking inquiry.')
+      }
+      setSubmitted(true)
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not send booking inquiry.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const mailtoHref = `mailto:${booking.contacts[0].value}?subject=${encodeURIComponent(
@@ -293,12 +312,19 @@ export default function BookingsPage() {
                     </span>
                   </label>
 
+                  {errorMsg && (
+                    <p className="text-[13px] text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-[8px] px-4 py-2.5">
+                      {errorMsg}
+                    </p>
+                  )}
+
                   <div className="pt-2">
                     <button
                       type="submit"
-                      className="btn-pill btn-pill-solid w-full sm:w-auto"
+                      disabled={submitting}
+                      className="btn-pill btn-pill-solid w-full sm:w-auto disabled:opacity-60"
                     >
-                      Send booking request
+                      {submitting ? 'Sending...' : 'Send booking request'}
                     </button>
                   </div>
                 </form>
@@ -324,7 +350,7 @@ export default function BookingsPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        setForm(initialForm)
+                        setForm(makeInitialForm(booking.eventTypes?.[0]))
                         setSubmitted(false)
                       }}
                       className="btn-pill btn-pill-ghost"

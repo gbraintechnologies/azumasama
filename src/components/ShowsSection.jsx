@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { X, Ticket, MapPin, Calendar } from 'lucide-react'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Kweku Smoke Section 4 Reference:
@@ -9,9 +9,11 @@ import { artistData } from '../data/artistData'
  * large sans city titles, venue metadata, and interactive ticket CTA.
  */
 export default function ShowsSection() {
+  const { data: artistData } = useSiteData()
   const [selectedShow, setSelectedShow] = useState(null)
   const [notifiedEmail, setNotifiedEmail] = useState('')
   const [rsvpDone, setRsvpDone] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
 
   const handleOpenShow = (show) => {
     setSelectedShow(show)
@@ -19,10 +21,27 @@ export default function ShowsSection() {
     setRsvpDone(false)
   }
 
-  const handleRsvp = (e) => {
+  const handleRsvp = async (e) => {
     e.preventDefault()
-    if (!notifiedEmail.trim()) return
-    setRsvpDone(true)
+    if (!notifiedEmail.trim() || !selectedShow) return
+    setSubmitting(true)
+    try {
+      await fetch('/api/rsvps', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: notifiedEmail.trim(),
+          showId: selectedShow.id,
+          city: selectedShow.city,
+          date: selectedShow.date,
+        }),
+      })
+    } catch {
+      // keep UX smooth even if offline
+    } finally {
+      setSubmitting(false)
+      setRsvpDone(true)
+    }
   }
 
   return (
@@ -135,9 +154,13 @@ export default function ShowsSection() {
                   placeholder="you@example.com"
                   className="w-full rounded-[8px] bg-black border border-white/15 px-4 py-3.5 text-[15px] text-white placeholder:text-white/35 focus:outline-none focus:border-[#00D4FF]"
                 />
-                <button type="submit" className="btn-pill btn-pill-solid w-full">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="btn-pill btn-pill-solid w-full disabled:opacity-60"
+                >
                   <Ticket className="w-4 h-4" />
-                  Reserve Early Access
+                  {submitting ? 'Saving...' : 'Reserve Early Access'}
                 </button>
               </form>
             ) : (

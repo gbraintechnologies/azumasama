@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Play, X, Volume2 } from 'lucide-react'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
+import { toYouTubeEmbedUrl } from '../utils/subdomain'
 
 /**
  * Kweku Smoke Section 2 Reference:
@@ -8,8 +9,10 @@ import { artistData } from '../data/artistData'
  * metadata, ghost pill CTA on left, and 16:9 video facade with circular accent play button on right.
  */
 export default function LatestRelease() {
+  const { data: artistData } = useSiteData()
   const [isPlaying, setIsPlaying] = useState(false)
   const { latestRelease } = artistData
+  const embedUrl = toYouTubeEmbedUrl(latestRelease.youtubeEmbedUrl)
 
   return (
     <section id="latest" className="band bg-black border-t border-white/[0.08]">
@@ -60,10 +63,10 @@ export default function LatestRelease() {
                   Watch Official Visual
                 </span>
               </button>
-            ) : latestRelease.youtubeEmbedUrl ? (
+            ) : embedUrl ? (
               <div className="relative w-full h-full">
                 <iframe
-                  src={latestRelease.youtubeEmbedUrl}
+                  src={embedUrl}
                   title={`${latestRelease.titleFirst} ${latestRelease.titleAccent}`}
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -111,11 +114,9 @@ export default function LatestRelease() {
                     {latestRelease.titleFirst} {latestRelease.titleAccent}
                   </p>
                   <p className="mt-2.5 text-[14px] text-white/65 leading-relaxed">
-                    Add your YouTube embed link in{' '}
-                    <code className="text-[#00D4FF] bg-white/5 px-1.5 py-0.5 rounded text-[12px]">
-                      src/data/artistData.js
-                    </code>{' '}
-                    to stream the full official music video right here.
+                    Paste your YouTube link in the Admin Portal under{' '}
+                    <span className="text-[#00D4FF]">Music & Videos</span> to
+                    stream the full official music video right here.
                   </p>
                 </div>
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Play, Pause, ArrowUpRight, Disc3 } from 'lucide-react'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Kweku Smoke `/music` Reference:
@@ -9,16 +9,33 @@ import { artistData } from '../data/artistData'
  * 3. Interactive Split Tracklist + Live Audio Preview Deck
  */
 export default function MusicSection() {
+  const { data: artistData } = useSiteData()
   const [activeIndex, setActiveIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const audioCtxRef = useRef(null)
   const timerRef = useRef(null)
+  const audioElRef = useRef(null)
 
-  const activeTrack = artistData.featuredTracks[activeIndex]
-  const deckItems = [...artistData.releases, ...artistData.releases]
+  const tracks = artistData.featuredTracks || []
+  const safeIndex = activeIndex < tracks.length ? activeIndex : 0
+  const activeTrack = tracks[safeIndex] || {
+    number: '01',
+    title: 'Untitled',
+    feat: '',
+    duration: '3:00',
+    bpm: '',
+    album: '',
+    cover: '/images/album-1.jpg',
+    audioSrc: '',
+  }
+  const deckItems = [...(artistData.releases || []), ...(artistData.releases || [])]
 
-  // Subtle Web Audio atmospheric synth preview for demo tracks (when no MP3 URL is provided)
-  const stopAmbientPreview = () => {
+  const stopAudio = () => {
+    if (audioElRef.current) {
+      audioElRef.current.pause()
+      audioElRef.current.currentTime = 0
+      audioElRef.current = null
+    }
     if (timerRef.current) {
       clearInterval(timerRef.current)
       timerRef.current = null
@@ -30,7 +47,7 @@ export default function MusicSection() {
   }
 
   const startAmbientPreview = (seedIndex) => {
-    stopAmbientPreview()
+    stopAudio()
     try {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext
       if (!AudioContextClass) return
@@ -76,16 +93,28 @@ export default function MusicSection() {
   }
 
   useEffect(() => {
-    return () => stopAmbientPreview()
+    return () => stopAudio()
   }, [])
 
   const handleToggleTrack = (idx) => {
-    if (idx === activeIndex && isPlaying) {
+    const track = tracks[idx]
+    if (!track) return
+    if (idx === safeIndex && isPlaying) {
       setIsPlaying(false)
-      stopAmbientPreview()
+      stopAudio()
+      return
+    }
+    setActiveIndex(idx)
+    setIsPlaying(true)
+    stopAudio()
+    if (track.audioSrc) {
+      const el = new Audio(track.audioSrc)
+      audioElRef.current = el
+      el.onended = () => setIsPlaying(false)
+      el.play().catch(() => {
+        startAmbientPreview(idx)
+      })
     } else {
-      setActiveIndex(idx)
-      setIsPlaying(true)
       startAmbientPreview(idx)
     }
   }
@@ -260,7 +289,11 @@ export default function MusicSection() {
                       <Disc3
                         className={`w-4 h-4 ${isPlaying ? 'animate-spin' : ''}`}
                       />
-                      {isPlaying ? 'Playing Synth Demo' : 'Ready to Preview'}
+                      {isPlaying
+                        ? activeTrack.audioSrc
+                          ? 'Now Playing Audio'
+                          : 'Playing Synth Demo'
+                        : 'Ready to Preview'}
                     </span>
                     <span className="text-[12px] text-white/70">
                       {activeTrack.bpm}

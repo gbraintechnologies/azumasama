@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { artistData } from '../data/artistData'
+import { useSiteData } from '../context/SiteDataContext'
 
 /**
  * Kweku Smoke Section 8 Reference:
@@ -7,6 +7,7 @@ import { artistData } from '../data/artistData'
  * Extra bottom padding clears the enlarged 96px/108px fixed LogoMenuButton cleanly.
  */
 export default function Footer() {
+  const { data: artistData } = useSiteData()
   const navigate = useNavigate()
   const location = useLocation()
   const { brandParts, socials, copyrightYear, logo } = artistData
