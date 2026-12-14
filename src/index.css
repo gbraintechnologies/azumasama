@@ -1,0 +1,494 @@
+@import "tailwindcss";
+
+:root {
+  --black: #000000;
+  --ink: #0c0c0c;
+  --panel: #141414;
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #ffffff;
+  --dim: rgba(255, 255, 255, 0.62);
+  --grey: #d9d9d9;
+  --accent: #00d4ff;
+  --accent-deep: #0a4daa;
+  --accent-ink: #050c1b;
+}
+
+@layer base {
+  html {
+    background-color: var(--black);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--black);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+}
+
+.font-serif-italic {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.font-display {
+  font-family: 'Syne', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Kweku Smoke editorial typography & section utilities */
+.kicker {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--grey);
+  margin-bottom: 12px;
+  display: block;
+}
+
+.band {
+  padding: clamp(56px, 7.5vw, 96px) 0;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* Pill buttons matching Kweku Smoke's editorial rhythm */
+.btn-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 40px;
+  padding: 15px 28px;
+  min-height: 50px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+  cursor: pointer;
+}
+
+.btn-pill-solid {
+  background-color: #ffffff;
+  color: #050c1b;
+  border: 1px solid #ffffff;
+}
+
+.btn-pill-solid:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-pill-ghost {
+  background-color: transparent;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.btn-pill-ghost:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* Travis Scott frosted glass pill & circular logo button */
+.ts-glass-pill {
+  background: rgba(217, 217, 217, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 30px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  transition: background-color 0.222s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.222s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.222s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.222s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ts-glass-pill:hover {
+  background: rgba(0, 212, 255, 0.16);
+  border-color: rgba(0, 212, 255, 0.72);
+  color: #ffffff;
+}
+
+.ts-logo-btn {
+  background: rgba(5, 12, 27, 0.52);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.34),
+    0 10px 36px rgba(0, 0, 0, 0.58),
+    0 0 28px rgba(0, 212, 255, 0.22);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background-color 0.222s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.222s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.222s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.ts-logo-btn::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 9999px;
+}
+
+.ts-logo-btn:hover {
+  background: rgba(0, 212, 255, 0.15);
+  box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.7),
+    0 12px 40px rgba(0, 0, 0, 0.6),
+    0 0 38px rgba(0, 212, 255, 0.32);
+}
+
+.ts-logo-btn:hover .ts-logo-img {
+  transform: scale(0.93);
+}
+
+.ts-logo-btn.is-active {
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+    0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.ts-logo-btn.is-active:hover {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(0, 212, 255, 0.7);
+}
+
+/* Infinite marquee animations */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+.animate-deck {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 70s linear infinite;
+}
+
+.animate-deck:hover {
+  animation-play-state: paused;
+}
+
+/* Ambient kinetic glow for hero fallback when no MP4 is dropped in yet */
+@keyframes hero-drift {
+  0% {
+    transform: scale(1.04) translate3d(0%, 0%, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(0%, 0%, 0);
+  }
+}
+
+@keyframes beam-sweep {
+  0% {
+    transform: rotate(-16deg) translateX(-8%);
+    opacity: 0.32;
+  }
+  50% {
+    transform: rotate(10deg) translateX(8%);
+    opacity: 0.56;
+  }
+  100% {
+    transform: rotate(-16deg) translateX(-8%);
+    opacity: 0.32;
+  }
+}
+
+.animate-hero-drift {
+  animation: hero-drift 18s ease-in-out infinite;
+}
+
+.animate-beam-sweep {
+  animation: beam-sweep 11s ease-in-out infinite;
+}
+
+/* Choreographed Logo Dissolve + Perimeter Line Draw + Alternating Left/Right Menu Animations */
+@keyframes logo-dissolve-out {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px) brightness(1);
+  }
+  45% {
+    opacity: 0.72;
+    transform: scale(1.1) translateY(-4px);
+    filter: blur(4px) brightness(1.65) drop-shadow(0 0 18px rgba(0, 212, 255, 0.95));
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.28) translateY(-14px);
+    filter: blur(16px) brightness(2.2);
+  }
+}
+
+@keyframes logo-materialize-in {
+  0% {
+    opacity: 0;
+    transform: scale(1.2) translateY(-10px);
+    filter: blur(12px) brightness(1.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0px) brightness(1);
+  }
+}
+
+@keyframes dissolve-particle {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--px)), calc(-50% + var(--py))) scale(0.15);
+  }
+}
+
+@keyframes slide-in-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-115px) skewX(5deg);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0deg);
+    filter: blur(0px);
+  }
+}
+
+@keyframes slide-in-right {
+  0% {
+    opacity: 0;
+    transform: translateX(115px) skewX(-5deg);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) skewX(0deg);
+    filter: blur(0px);
+  }
+}
+
+@keyframes slide-out-left {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-90px);
+    filter: blur(5px);
+  }
+}
+
+@keyframes slide-out-right {
+  0% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(90px);
+    filter: blur(5px);
+  }
+}
+
+.animate-logo-dissolve {
+  animation: logo-dissolve-out 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-logo-materialize {
+  animation: logo-materialize-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.dissolve-spark {
+  animation: dissolve-particle 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.menu-from-left {
+  opacity: 0;
+  animation: slide-in-left 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.menu-from-right {
+  opacity: 0;
+  animation: slide-in-right 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.menu-exit-left {
+  animation: slide-out-left 0.45s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.menu-exit-right {
+  animation: slide-out-right 0.45s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+/* GPU-accelerated 6-segment perimeter edge lines sweeping deliberately from bottom-center -> sides -> top-center */
+.edge-line {
+  position: absolute;
+  box-shadow: 0 0 12px rgba(0, 212, 255, 0.85), 0 0 24px rgba(0, 212, 255, 0.35);
+  will-change: transform;
+}
+
+.edge-bottom-left {
+  left: 0;
+  right: 50%;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(to left, #00d4ff, #5ce6ff);
+  transform-origin: right center;
+  transform: scaleX(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.edge-bottom-right {
+  left: 50%;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(to right, #00d4ff, #5ce6ff);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 120ms;
+}
+
+.edge-side-left {
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to top, #5ce6ff, #ffffff);
+  transform-origin: center bottom;
+  transform: scaleY(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 510ms;
+}
+
+.edge-side-right {
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to top, #5ce6ff, #ffffff);
+  transform-origin: center bottom;
+  transform: scaleY(0);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 510ms;
+}
+
+.edge-top-left {
+  left: 0;
+  right: 50%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(to right, #ffffff, #00d4ff);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 980ms;
+}
+
+.edge-top-right {
+  left: 50%;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(to left, #ffffff, #00d4ff);
+  transform-origin: right center;
+  transform: scaleX(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1) 980ms;
+}
+
+/* Open state: all 6 segments flush & locked */
+.edge-frame.is-drawn .edge-bottom-left,
+.edge-frame.is-drawn .edge-bottom-right,
+.edge-frame.is-drawn .edge-top-left,
+.edge-frame.is-drawn .edge-top-right {
+  transform: scaleX(1);
+}
+
+.edge-frame.is-drawn .edge-side-left,
+.edge-frame.is-drawn .edge-side-right {
+  transform: scaleY(1);
+}
+
+/* Closing state: deliberate reverse order (top -> sides -> bottom-center) */
+.edge-frame.is-retracting .edge-top-left,
+.edge-frame.is-retracting .edge-top-right {
+  transform: scaleX(0);
+  transition: transform 0.24s cubic-bezier(0.55, 0, 0.78, 0.32) 120ms;
+}
+
+.edge-frame.is-retracting .edge-side-left,
+.edge-frame.is-retracting .edge-side-right {
+  transform: scaleY(0);
+  transition: transform 0.26s cubic-bezier(0.55, 0, 0.78, 0.32) 340ms;
+}
+
+.edge-frame.is-retracting .edge-bottom-left,
+.edge-frame.is-retracting .edge-bottom-right {
+  transform: scaleX(0);
+  transition: transform 0.24s cubic-bezier(0.55, 0, 0.78, 0.32) 580ms;
+}
+
+/* Dark menu surface rising cleanly from the bottom behind the perimeter lines */
+.menu-curtain {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.05s cubic-bezier(0.22, 1, 0.36, 1) 160ms, opacity 0.55s ease 100ms;
+}
+
+.menu-curtain.is-open {
+  clip-path: inset(0% 0 0 0);
+}
+
+.menu-curtain.is-closing {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.68s cubic-bezier(0.55, 0, 0.78, 0.32) 160ms, opacity 0.5s ease 260ms;
+}
+
+/* Subtle film grain overlay */
+.grain-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0);
+  background-size: 3px 3px;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
