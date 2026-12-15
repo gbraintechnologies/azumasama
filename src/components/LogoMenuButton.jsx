@@ -2,29 +2,27 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useSiteData } from '../context/SiteDataContext'
 
-const DISSOLVE_PARTICLES = [
-  { px: '-58px', py: '-64px', size: 6, delay: '0ms' },
-  { px: '62px', py: '-58px', size: 5, delay: '35ms' },
-  { px: '-82px', py: '-18px', size: 4, delay: '50ms' },
-  { px: '84px', py: '-22px', size: 5, delay: '25ms' },
-  { px: '-34px', py: '-88px', size: 4, delay: '65ms' },
-  { px: '30px', py: '-92px', size: 6, delay: '20ms' },
-  { px: '-68px', py: '26px', size: 4, delay: '45ms' },
-  { px: '70px', py: '24px', size: 4, delay: '40ms' },
-  { px: '0px', py: '-102px', size: 5, delay: '15ms' },
-  { px: '-44px', py: '-42px', size: 7, delay: '55ms' },
-  { px: '46px', py: '-46px', size: 7, delay: '70ms' },
+// Molten metal droplets that drip down from the superheated Azumasama logo & ring into the bottom pool
+const MOLTEN_DROPS = [
+  { dx: -24, dy: -8, r: 9, delay: '60ms' },
+  { dx: 0, dy: -16, r: 12, delay: '0ms' },
+  { dx: 24, dy: -6, r: 9, delay: '95ms' },
+  { dx: -13, dy: 4, r: 10, delay: '180ms' },
+  { dx: 14, dy: 2, r: 10, delay: '220ms' },
+  { dx: -34, dy: 6, r: 7, delay: '270ms' },
+  { dx: 34, dy: 8, r: 7, delay: '310ms' },
 ]
 
 /**
- * Choreographed Ring-to-Outer-Edges + Far Left/Right Floating Menu:
- * 1. Click emblem -> Logo dissolves into cyan sparks while its circular border ring
- *    unwinds from top down into the bottom of the circle.
- * 2. That exact line emerges from the bottom of the circle, travels purely around the
- *    outer screen edges (bottom -> left & right edges -> meeting flush at top-center).
- * 3. As the line climbs up the left & right edges, the floating menu pills (no card!)
- *    glide all the way in from the FAR LEFT and FAR RIGHT edges over a very transparent
- *    backdrop so the hero video remains clearly visible behind them.
+ * Heated Molten-Metal Menu Animation:
+ * 1. Click emblem -> Logo & circular ring superheat to white-hot chrome-cyan and physically
+ *    melt downward under gravity into gooey, surface-tension-merged liquid metal droplets.
+ * 2. The molten droplets pool on the bottom screen edge and flow outward symmetrically as
+ *    multi-layered liquid metal streams (heat aura + liquid chrome + white-hot core + leading
+ *    incandescent liquid beads) tracing purely around all 4 outer screen edges.
+ * 3. As the molten streams climb the left & right edges, the floating menu pills glide in
+ *    from the FAR LEFT and FAR RIGHT over a very transparent backdrop.
+ * 4. Closing pulls the molten liquid back down into the ring and re-forges the Azumasama logo.
  */
 export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
   const { data: artistData } = useSiteData()
@@ -34,7 +32,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
   // phase: 'closed' | 'opening' | 'open' | 'closing'
   const [phase, setPhase] = useState('closed')
   const [hasInteracted, setHasInteracted] = useState(false)
-  const [burstKey, setBurstKey] = useState(0)
+  const [meltKey, setMeltKey] = useState(0)
   const [vp, setVp] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1440,
     h: typeof window !== 'undefined' ? window.innerHeight : 900,
@@ -58,7 +56,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
 
     if (isOpen) {
       setHasInteracted(true)
-      setBurstKey((k) => k + 1)
+      setMeltKey((k) => k + 1)
       setPhase('opening')
 
       const frameTimer = setTimeout(() => {
@@ -69,7 +67,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
       setPhase('closing')
       const closeTimer = setTimeout(() => {
         setPhase('closed')
-      }, 1520)
+      }, 1560)
       timersRef.current.push(closeTimer)
     }
 
@@ -116,7 +114,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
     navigate(to)
   }
 
-  // Pixel-exact geometry synced with the viewport so stroke-dashoffset is 100% accurate
+  // Pixel-exact geometry synced with the viewport so molten stroke & beads align 100% flush
   const isDesktop = vp.w >= 640
   const btnSize = isDesktop ? 108 : 96
   const r = btnSize / 2
@@ -125,10 +123,12 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
 
   const cx = vp.w / 2
   const cy = vp.h - bottomOffset - r
+  const bottomY = vp.h - pad
+  const dripDist = Math.max(46, bottomY - cy + 8)
 
-  // Continuous lines emerging from the bottom of the icon circle and framing ONLY the outer screen edges
-  const leftEdgePath = `M ${cx} ${cy + r} L ${cx} ${vp.h - pad} L ${pad} ${vp.h - pad} L ${pad} ${pad} L ${cx} ${pad}`
-  const rightEdgePath = `M ${cx} ${cy + r} L ${cx} ${vp.h - pad} L ${vp.w - pad} ${vp.h - pad} L ${vp.w - pad} ${pad} L ${cx} ${pad}`
+  // Continuous molten liquid streams pouring from bottom of circle -> bottom edge -> up outer sides -> top-center
+  const leftEdgePath = `M ${cx} ${cy + r} L ${cx} ${bottomY} L ${pad} ${bottomY} L ${pad} ${pad} L ${cx} ${pad}`
+  const rightEdgePath = `M ${cx} ${cy + r} L ${cx} ${bottomY} L ${vp.w - pad} ${bottomY} L ${vp.w - pad} ${pad} L ${cx} ${pad}`
 
   const isOverlayMounted = phase !== 'closed'
   const isDrawn = phase === 'open'
@@ -139,7 +139,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
 
   return (
     <>
-      {/* Fullscreen Transparent Menu Portal (No Card — Open Floating Pills) */}
+      {/* Fullscreen Transparent Menu Portal */}
       {isOverlayMounted && (
         <div
           role="dialog"
@@ -150,7 +150,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
             if (e.target === e.currentTarget) onClose()
           }}
         >
-          {/* Very Transparent Backdrop Veil — hero video / site stays clearly visible */}
+          {/* Very Transparent Backdrop Veil — hero video stays clearly visible */}
           <div
             aria-hidden="true"
             onClick={onClose}
@@ -159,29 +159,145 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
             }`}
           />
 
-          {/* Pixel-Matched SVG Layer: Line unwinds from icon circle and traces ONLY the outer screen edges */}
+          {/* Molten Liquid Metal SVG Layer: Gooey melting drips + liquid pool + triple-layer flowing perimeter */}
           <svg
             aria-hidden="true"
             width={vp.w}
             height={vp.h}
             viewBox={`0 0 ${vp.w} ${vp.h}`}
-            style={{ filter: 'drop-shadow(0 0 8px rgba(0, 212, 255, 0.85))' }}
             className="pointer-events-none fixed inset-0 z-10 overflow-visible"
           >
             <defs>
-              <linearGradient id="azuma-edge-outer" x1="0%" y1="100%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#00D4FF" stopOpacity="0.98" />
-                <stop offset="60%" stopColor="#7CEBFF" stopOpacity="0.95" />
-                <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.92" />
+              {/* True SVG Gooey Surface-Tension Filter so dripping metal merges organically */}
+              <filter id="azuma-molten-goo" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="6.5" result="blur" />
+                <feColorMatrix
+                  in="blur"
+                  mode="matrix"
+                  values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
+                  result="goo"
+                />
+                <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+              </filter>
+
+              {/* Molten Metal Gradient: white-hot core -> molten cyan chrome -> deep cobalt heat */}
+              <linearGradient id="azuma-molten-chrome" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+                <stop offset="28%" stopColor="#7CEBFF" stopOpacity="1" />
+                <stop offset="68%" stopColor="#00D4FF" stopOpacity="0.98" />
+                <stop offset="100%" stopColor="#E6FBFF" stopOpacity="0.96" />
               </linearGradient>
+
+              <linearGradient id="azuma-molten-aura" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stopColor="#00D4FF" stopOpacity="0.9" />
+                <stop offset="55%" stopColor="#0A66E8" stopOpacity="0.7" />
+                <stop offset="100%" stopColor="#00D4FF" stopOpacity="0.85" />
+              </linearGradient>
+
+              <radialGradient id="azuma-drop-grad" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stopColor="#FFFFFF" />
+                <stop offset="45%" stopColor="#7CEBFF" />
+                <stop offset="100%" stopColor="#00B8FF" />
+              </radialGradient>
             </defs>
 
-            {/* Left Outer Perimeter Line (bottom of circle -> bottom-left -> top-left -> top-center) */}
+            {/* GOOEY MELTING DROPLETS & LIQUID POOL (fires as logo & ring melt down into the bottom edge) */}
+            {!isClosing && (
+              <g
+                key={meltKey}
+                style={{ filter: 'drop-shadow(0 0 14px rgba(0, 212, 255, 0.95))' }}
+              >
+                <g filter="url(#azuma-molten-goo)">
+                  {MOLTEN_DROPS.map((drop, i) => (
+                    <circle
+                      key={i}
+                      cx={cx + drop.dx}
+                      cy={cy + drop.dy}
+                      r={drop.r}
+                      fill="url(#azuma-drop-grad)"
+                      style={{
+                        '--drip-dist': `${dripDist - drop.dy}px`,
+                        animationDelay: drop.delay,
+                      }}
+                      className="molten-drop"
+                    />
+                  ))}
+                  {/* Glowing Molten Puddle blooming where the liquid metal hits the bottom edge */}
+                  <ellipse
+                    cx={cx}
+                    cy={bottomY}
+                    rx={54}
+                    ry={9}
+                    fill="url(#azuma-drop-grad)"
+                    className="molten-puddle"
+                  />
+                </g>
+              </g>
+            )}
+
+            {/* LAYER 1: Molten Heat Aura (sleek cyan-cobalt glow) */}
+            <g style={{ filter: 'blur(3px)' }} className="molten-aura-pulse">
+              <path
+                d={leftEdgePath}
+                fill="none"
+                stroke="url(#azuma-molten-aura)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength="100"
+                className={`travel-line-path ${
+                  isDrawn ? 'is-drawn' : isClosing ? 'is-retracting' : ''
+                }`}
+              />
+              <path
+                d={rightEdgePath}
+                fill="none"
+                stroke="url(#azuma-molten-aura)"
+                strokeWidth="4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength="100"
+                className={`travel-line-path ${
+                  isDrawn ? 'is-drawn' : isClosing ? 'is-retracting' : ''
+                }`}
+              />
+            </g>
+
+            {/* LAYER 2: Thin Liquid Chrome-Cyan Metal Stream */}
+            <g style={{ filter: 'drop-shadow(0 0 6px rgba(0, 212, 255, 0.85))' }}>
+              <path
+                d={leftEdgePath}
+                fill="none"
+                stroke="url(#azuma-molten-chrome)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength="100"
+                className={`travel-line-path ${
+                  isDrawn ? 'is-drawn' : isClosing ? 'is-retracting' : ''
+                }`}
+              />
+              <path
+                d={rightEdgePath}
+                fill="none"
+                stroke="url(#azuma-molten-chrome)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                pathLength="100"
+                className={`travel-line-path ${
+                  isDrawn ? 'is-drawn' : isClosing ? 'is-retracting' : ''
+                }`}
+              />
+            </g>
+
+            {/* LAYER 3: Razor-Thin White-Hot Incandescent Filament Core */}
             <path
               d={leftEdgePath}
               fill="none"
-              stroke="url(#azuma-edge-outer)"
-              strokeWidth="1.8"
+              stroke="#FFFFFF"
+              strokeOpacity="0.88"
+              strokeWidth="0.65"
               strokeLinecap="round"
               strokeLinejoin="round"
               pathLength="100"
@@ -189,13 +305,12 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
                 isDrawn ? 'is-drawn' : isClosing ? 'is-retracting' : ''
               }`}
             />
-
-            {/* Right Outer Perimeter Line (bottom of circle -> bottom-right -> top-right -> top-center) */}
             <path
               d={rightEdgePath}
               fill="none"
-              stroke="url(#azuma-edge-outer)"
-              strokeWidth="1.8"
+              stroke="#FFFFFF"
+              strokeOpacity="0.88"
+              strokeWidth="0.65"
               strokeLinecap="round"
               strokeLinejoin="round"
               pathLength="100"
@@ -204,18 +319,40 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
               }`}
             />
 
-            {/* Subtle Glowing Corner Dots along the outer screen frame */}
+            {/* Glowing Molten Corner Beads along the outer frame */}
             <g
+              style={{ filter: 'drop-shadow(0 0 6px rgba(0, 212, 255, 0.9))' }}
               className={`transition-opacity duration-700 ${
-                isDrawn ? 'opacity-100 delay-[1600ms]' : 'opacity-0'
+                isDrawn ? 'opacity-100 delay-[1700ms]' : 'opacity-0'
               }`}
             >
-              <circle cx={pad} cy={pad} r="3" fill="#00D4FF" />
-              <circle cx={vp.w - pad} cy={pad} r="3" fill="#00D4FF" />
-              <circle cx={pad} cy={vp.h - pad} r="3" fill="#00D4FF" />
-              <circle cx={vp.w - pad} cy={vp.h - pad} r="3" fill="#00D4FF" />
+              <circle cx={pad} cy={pad} r="2.2" fill="#FFFFFF" />
+              <circle cx={vp.w - pad} cy={pad} r="2.2" fill="#FFFFFF" />
+              <circle cx={pad} cy={bottomY} r="2.2" fill="#00D4FF" />
+              <circle cx={vp.w - pad} cy={bottomY} r="2.2" fill="#00D4FF" />
             </g>
           </svg>
+
+          {/* White-Hot Leading Molten Liquid Beads riding the exact front tip of the flowing streams */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
+          >
+            <span
+              key={`left-head-${meltKey}-${isClosing ? 'close' : 'open'}`}
+              style={{ offsetPath: `path("${leftEdgePath}")` }}
+              className={`fixed top-0 left-0 w-[8px] h-[8px] rounded-full bg-white shadow-[0_0_10px_#ffffff,0_0_20px_#00D4FF,0_0_32px_#00D4FF] ${
+                isDrawn ? 'molten-head-open' : isClosing ? 'molten-head-close' : 'opacity-0'
+              }`}
+            />
+            <span
+              key={`right-head-${meltKey}-${isClosing ? 'close' : 'open'}`}
+              style={{ offsetPath: `path("${rightEdgePath}")` }}
+              className={`fixed top-0 left-0 w-[8px] h-[8px] rounded-full bg-white shadow-[0_0_10px_#ffffff,0_0_20px_#00D4FF,0_0_32px_#00D4FF] ${
+                isDrawn ? 'molten-head-open' : isClosing ? 'molten-head-close' : 'opacity-0'
+              }`}
+            />
+          </div>
 
           {/* Responsive Flex Column — guarantees ZERO overlap between brand, 7 pills, socials, and bottom X button on any screen height */}
           <div className="relative z-20 w-full h-full flex flex-col items-center justify-between pt-[28px] sm:pt-[36px] pb-[132px] sm:pb-[152px] px-6 gap-3 pointer-events-none">
@@ -226,7 +363,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
               className="pointer-events-auto shrink-0 flex items-center gap-0.5 cursor-pointer"
             >
               <span
-                style={{ animationDelay: isClosing ? '0ms' : '1150ms' }}
+                style={{ animationDelay: isClosing ? '0ms' : '1240ms' }}
                 className={`font-display font-extrabold uppercase tracking-[0.24em] text-[15px] sm:text-[17px] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] ${
                   isClosing ? 'menu-exit-left' : 'menu-from-left'
                 }`}
@@ -234,7 +371,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
                 {artistData.brandParts.first}
               </span>
               <span
-                style={{ animationDelay: isClosing ? '0ms' : '1150ms' }}
+                style={{ animationDelay: isClosing ? '0ms' : '1240ms' }}
                 className={`font-display font-extrabold uppercase tracking-[0.24em] text-[15px] sm:text-[17px] text-[#00D4FF] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] ${
                   isClosing ? 'menu-exit-right' : 'menu-from-right'
                 }`}
@@ -268,7 +405,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
                     style={{
                       animationDelay: isClosing
                         ? `${(artistData.menuLinks.length - 1 - idx) * 45}ms`
-                        : `${1250 + idx * 140}ms`,
+                        : `${1340 + idx * 140}ms`,
                     }}
                     className={`${animClass} ts-glass-pill min-w-[224px] sm:min-w-[260px] h-[clamp(34px,5.2vh,44px)] px-7 flex items-center justify-center text-[12px] sm:text-[13px] font-medium cursor-pointer shadow-[0_6px_28px_rgba(0,0,0,0.35)]`}
                   >
@@ -287,7 +424,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
             {/* Bottom Floating Socials — Normal flex flow above the X button, never collides with pills */}
             <div className="pointer-events-auto shrink-0 flex items-center gap-6 sm:gap-7 text-[11px] uppercase tracking-[0.2em] text-white/75 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
               <div
-                style={{ animationDelay: isClosing ? '0ms' : '2150ms' }}
+                style={{ animationDelay: isClosing ? '0ms' : '2240ms' }}
                 className={`flex items-center gap-5 sm:gap-6 ${
                   isClosing ? 'menu-exit-left' : 'menu-from-left'
                 }`}
@@ -308,12 +445,12 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
               <span
                 aria-hidden="true"
                 className={`w-1 h-1 rounded-full bg-[#00D4FF]/80 transition-opacity duration-700 ${
-                  isDrawn ? 'opacity-100 delay-[2100ms]' : 'opacity-0'
+                  isDrawn ? 'opacity-100 delay-[2200ms]' : 'opacity-0'
                 }`}
               />
 
               <div
-                style={{ animationDelay: isClosing ? '0ms' : '2150ms' }}
+                style={{ animationDelay: isClosing ? '0ms' : '2240ms' }}
                 className={`flex items-center gap-5 sm:gap-6 ${
                   isClosing ? 'menu-exit-right' : 'menu-from-right'
                 }`}
@@ -345,31 +482,38 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
           isOpen ? 'is-active' : ''
         }`}
       >
-        {/* THE CIRCULAR RING AROUND THE ICON: Unwinds from top -> bottom to become the outer screen-edge line */}
+        {/* THE CIRCULAR RING AROUND THE ICON: Heats up & melts downward into the liquid metal stream */}
         <svg
           aria-hidden="true"
           viewBox="0 0 108 108"
-          style={{ filter: 'drop-shadow(0 0 6px rgba(0, 212, 255, 0.7))' }}
+          style={{ filter: 'drop-shadow(0 0 8px rgba(0, 212, 255, 0.85))' }}
           className="pointer-events-none absolute inset-0 w-full h-full overflow-visible"
         >
-          {/* Left Half of Circular Ring (top -> bottom) */}
+          <defs>
+            <linearGradient id="azuma-ring-molten" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#00D4FF" />
+              <stop offset="65%" stopColor="#7CEBFF" />
+              <stop offset="100%" stopColor="#FFFFFF" />
+            </linearGradient>
+          </defs>
+          {/* Left Half of Circular Ring (melts from top -> bottom) */}
           <path
             d="M 54 1.5 A 52.5 52.5 0 0 0 54 106.5"
             fill="none"
-            stroke="#00D4FF"
-            strokeWidth="2"
+            stroke="url(#azuma-ring-molten)"
+            strokeWidth="1.6"
             strokeLinecap="round"
             pathLength="100"
             className={`ring-arc-path ${
               isDrawn ? 'is-unwound' : isClosing ? 'is-rewinding' : ''
             }`}
           />
-          {/* Right Half of Circular Ring (top -> bottom) */}
+          {/* Right Half of Circular Ring (melts from top -> bottom) */}
           <path
             d="M 54 1.5 A 52.5 52.5 0 0 1 54 106.5"
             fill="none"
-            stroke="#00D4FF"
-            strokeWidth="2"
+            stroke="url(#azuma-ring-molten)"
+            strokeWidth="1.6"
             strokeLinecap="round"
             pathLength="100"
             className={`ring-arc-path ${
@@ -378,30 +522,7 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
           />
         </svg>
 
-        {/* Cyan Particle Burst when Logo Dissolves */}
-        {isOpen && (
-          <span
-            key={burstKey}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-visible"
-          >
-            {DISSOLVE_PARTICLES.map((p, i) => (
-              <span
-                key={i}
-                style={{
-                  '--px': p.px,
-                  '--py': p.py,
-                  width: `${p.size}px`,
-                  height: `${p.size}px`,
-                  animationDelay: p.delay,
-                }}
-                className="dissolve-spark absolute top-1/2 left-1/2 rounded-full bg-[#00D4FF] shadow-[0_0_10px_#00D4FF]"
-              />
-            ))}
-          </span>
-        )}
-
-        {/* Uploaded Azumasama Character Logo — dissolves smoothly on click & re-materializes as ring re-wraps */}
+        {/* Uploaded Azumasama Character Logo — superheats & melts downward into liquid metal on click, re-forges on close */}
         <img
           src={artistData.logo}
           alt="Azumasama Logo"
@@ -410,19 +531,19 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
           }
           className={`ts-logo-img h-[72px] sm:h-[82px] w-auto object-contain select-none drop-shadow-[0_4px_14px_rgba(0,212,255,0.4)] ${
             isOpen
-              ? 'animate-logo-dissolve pointer-events-none'
+              ? 'animate-logo-melt pointer-events-none'
               : hasInteracted
-              ? 'opacity-0 animate-logo-materialize'
+              ? 'opacity-0 animate-logo-reforge'
               : 'transition-transform duration-[222ms] ease-[cubic-bezier(0.4,0,0.2,1)]'
           }`}
         />
 
-        {/* Crisp Dotted/Geometric X Close Icon (fades in as logo finishes dissolving) */}
+        {/* Crisp Dotted/Geometric X Close Icon (fades in after the mascot finishes melting down) */}
         <span
           aria-hidden="true"
           className={`absolute inset-0 flex items-center justify-center transition-all duration-700 ${
             isOpen
-              ? 'scale-100 opacity-100 rotate-0 delay-500'
+              ? 'scale-100 opacity-100 rotate-0 delay-700'
               : 'scale-50 opacity-0 -rotate-45 delay-0'
           }`}
         >
