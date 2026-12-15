@@ -217,116 +217,119 @@ export default function LogoMenuButton({ isOpen, onToggle, onClose }) {
             </g>
           </svg>
 
-          {/* Top-Center Floating Brand Lockup: AZUMA glides from FAR LEFT, SAMA from FAR RIGHT */}
-          <button
-            type="button"
-            onClick={() => handleLinkClick('/')}
-            className="absolute top-[30px] sm:top-[40px] left-1/2 -translate-x-1/2 z-20 flex items-center gap-0.5 cursor-pointer"
-          >
-            <span
-              style={{ animationDelay: isClosing ? '0ms' : '1150ms' }}
-              className={`font-display font-extrabold uppercase tracking-[0.24em] text-[15px] sm:text-[17px] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] ${
-                isClosing ? 'menu-exit-left' : 'menu-from-left'
-              }`}
+          {/* Responsive Flex Column — guarantees ZERO overlap between brand, 7 pills, socials, and bottom X button on any screen height */}
+          <div className="relative z-20 w-full h-full flex flex-col items-center justify-between pt-[28px] sm:pt-[36px] pb-[132px] sm:pb-[152px] px-6 gap-3 pointer-events-none">
+            {/* Top-Center Floating Brand Lockup: AZUMA glides from FAR LEFT, SAMA from FAR RIGHT */}
+            <button
+              type="button"
+              onClick={() => handleLinkClick('/')}
+              className="pointer-events-auto shrink-0 flex items-center gap-0.5 cursor-pointer"
             >
-              {artistData.brandParts.first}
-            </span>
-            <span
-              style={{ animationDelay: isClosing ? '0ms' : '1150ms' }}
-              className={`font-display font-extrabold uppercase tracking-[0.24em] text-[15px] sm:text-[17px] text-[#00D4FF] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] ${
-                isClosing ? 'menu-exit-right' : 'menu-from-right'
-              }`}
+              <span
+                style={{ animationDelay: isClosing ? '0ms' : '1150ms' }}
+                className={`font-display font-extrabold uppercase tracking-[0.24em] text-[15px] sm:text-[17px] text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] ${
+                  isClosing ? 'menu-exit-left' : 'menu-from-left'
+                }`}
+              >
+                {artistData.brandParts.first}
+              </span>
+              <span
+                style={{ animationDelay: isClosing ? '0ms' : '1150ms' }}
+                className={`font-display font-extrabold uppercase tracking-[0.24em] text-[15px] sm:text-[17px] text-[#00D4FF] drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] ${
+                  isClosing ? 'menu-exit-right' : 'menu-from-right'
+                }`}
+              >
+                {artistData.brandParts.second}
+              </span>
+            </button>
+
+            {/* Floating Glass Pill Stack (No Card) — Alternating from FAR LEFT and FAR RIGHT */}
+            <nav
+              aria-label="Overlay menu"
+              className="pointer-events-auto flex-1 min-h-0 flex flex-col items-center justify-center gap-[clamp(8px,1.5vh,15px)] w-full"
             >
-              {artistData.brandParts.second}
-            </span>
-          </button>
+              {artistData.menuLinks.map((item, idx) => {
+                const fromLeft = idx % 2 === 0
+                const isCurrentRoute =
+                  item.to === location.pathname && !item.to.includes('#')
+                const animClass = isClosing
+                  ? fromLeft
+                    ? 'menu-exit-left'
+                    : 'menu-exit-right'
+                  : fromLeft
+                  ? 'menu-from-left'
+                  : 'menu-from-right'
 
-          {/* Floating Glass Pill Stack (No Card) — Alternating from FAR LEFT and FAR RIGHT */}
-          <nav
-            aria-label="Overlay menu"
-            className="relative z-20 flex flex-col items-center gap-[13px] sm:gap-[16px] -mt-12 px-6"
-          >
-            {artistData.menuLinks.map((item, idx) => {
-              const fromLeft = idx % 2 === 0
-              const isCurrentRoute =
-                item.to === location.pathname && !item.to.includes('#')
-              const animClass = isClosing
-                ? fromLeft
-                  ? 'menu-exit-left'
-                  : 'menu-exit-right'
-                : fromLeft
-                ? 'menu-from-left'
-                : 'menu-from-right'
-
-              return (
-                <button
-                  key={item.label}
-                  type="button"
-                  onClick={() => handleLinkClick(item.to)}
-                  style={{
-                    animationDelay: isClosing
-                      ? `${(artistData.menuLinks.length - 1 - idx) * 45}ms`
-                      : `${1250 + idx * 140}ms`,
-                  }}
-                  className={`${animClass} ts-glass-pill min-w-[224px] sm:min-w-[260px] h-[44px] px-7 flex items-center justify-center text-[13px] font-medium cursor-pointer shadow-[0_6px_28px_rgba(0,0,0,0.35)]`}
-                >
-                  <span
-                    className={
-                      isCurrentRoute ? 'text-[#00D4FF]' : 'text-white'
-                    }
+                return (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => handleLinkClick(item.to)}
+                    style={{
+                      animationDelay: isClosing
+                        ? `${(artistData.menuLinks.length - 1 - idx) * 45}ms`
+                        : `${1250 + idx * 140}ms`,
+                    }}
+                    className={`${animClass} ts-glass-pill min-w-[224px] sm:min-w-[260px] h-[clamp(34px,5.2vh,44px)] px-7 flex items-center justify-center text-[12px] sm:text-[13px] font-medium cursor-pointer shadow-[0_6px_28px_rgba(0,0,0,0.35)]`}
                   >
-                    {item.label}
-                  </span>
-                </button>
-              )
-            })}
-          </nav>
+                    <span
+                      className={
+                        isCurrentRoute ? 'text-[#00D4FF]' : 'text-white'
+                      }
+                    >
+                      {item.label}
+                    </span>
+                  </button>
+                )
+              })}
+            </nav>
 
-          {/* Bottom Floating Socials — Left pair from FAR LEFT, Right pair from FAR RIGHT */}
-          <div className="absolute bottom-[148px] sm:bottom-[160px] z-20 flex items-center gap-7 text-[11px] uppercase tracking-[0.2em] text-white/75 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
-            <div
-              style={{ animationDelay: isClosing ? '0ms' : '2150ms' }}
-              className={`flex items-center gap-6 ${
-                isClosing ? 'menu-exit-left' : 'menu-from-left'
-              }`}
-            >
-              {leftSocials.map((s) => (
-                <a
-                  key={s.platform}
-                  href={s.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#00D4FF] transition-colors"
-                >
-                  {s.platform}
-                </a>
-              ))}
-            </div>
+            {/* Bottom Floating Socials — Normal flex flow above the X button, never collides with pills */}
+            <div className="pointer-events-auto shrink-0 flex items-center gap-6 sm:gap-7 text-[11px] uppercase tracking-[0.2em] text-white/75 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+              <div
+                style={{ animationDelay: isClosing ? '0ms' : '2150ms' }}
+                className={`flex items-center gap-5 sm:gap-6 ${
+                  isClosing ? 'menu-exit-left' : 'menu-from-left'
+                }`}
+              >
+                {leftSocials.map((s) => (
+                  <a
+                    key={s.platform}
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#00D4FF] transition-colors"
+                  >
+                    {s.platform}
+                  </a>
+                ))}
+              </div>
 
-            <span
-              aria-hidden="true"
-              className={`w-1 h-1 rounded-full bg-[#00D4FF]/80 transition-opacity duration-700 ${
-                isDrawn ? 'opacity-100 delay-[2100ms]' : 'opacity-0'
-              }`}
-            />
+              <span
+                aria-hidden="true"
+                className={`w-1 h-1 rounded-full bg-[#00D4FF]/80 transition-opacity duration-700 ${
+                  isDrawn ? 'opacity-100 delay-[2100ms]' : 'opacity-0'
+                }`}
+              />
 
-            <div
-              style={{ animationDelay: isClosing ? '0ms' : '2150ms' }}
-              className={`flex items-center gap-6 ${
-                isClosing ? 'menu-exit-right' : 'menu-from-right'
-              }`}
-            >
-              {rightSocials.map((s) => (
-                <a
-                  key={s.platform}
-                  href={s.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="hover:text-[#00D4FF] transition-colors"
-                >
-                  {s.platform}
-                </a>
-              ))}
+              <div
+                style={{ animationDelay: isClosing ? '0ms' : '2150ms' }}
+                className={`flex items-center gap-5 sm:gap-6 ${
+                  isClosing ? 'menu-exit-right' : 'menu-from-right'
+                }`}
+              >
+                {rightSocials.map((s) => (
+                  <a
+                    key={s.platform}
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#00D4FF] transition-colors"
+                  >
+                    {s.platform}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>
